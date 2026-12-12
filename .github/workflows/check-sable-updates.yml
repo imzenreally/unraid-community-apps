@@ -1,0 +1,36 @@
+name: Check Sable stable updates
+
+on:
+  schedule:
+    # Mondays at 17:23 UTC; GitHub may delay scheduled runs.
+    - cron: '23 17 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - templates/sable.xml
+      - scripts/check_sable_updates.py
+      - tests/test_check_sable_updates.py
+      - .github/workflows/check-sable-updates.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sable-stable-update-check
+  cancel-in-progress: false
+
+jobs:
+  check-stable-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      - name: Test update-check behavior
+        run: python3 -m unittest discover -s tests -p 'test_check_sable_updates.py' -v
+      - name: Compare template with official stable releases
+        # Exit 10 makes a new release visible as an unsuccessful check, eligible
+        # for GitHub Actions failure notifications according to user settings.
+        # Read-only job: never updates XML, commits changes, or deploys anything.
+        run: python3 scripts/check_sable_updates.py --fail-on-update

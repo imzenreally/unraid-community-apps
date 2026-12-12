@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>Sable</Name>
+  <Repository>git.sable.moe/sableclient/sable-next:26.12.3</Repository>
+  <Registry>https://git.sable.moe/SableClient/-/packages/container/sable-next</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <WebUI>http://[IP]:[PORT:8080]/</WebUI>
+  <Icon>https://raw.githubusercontent.com/imzenreally/unraid-community-apps/main/assets/sable.png</Icon>
+  <Overview>Sable is a browser-based Matrix chat client. This unofficial community template runs the unmodified upstream image with its bundled configuration; no appdata or setup commands are required. This is a client, not a Matrix homeserver.</Overview>
+  <Description>Serve the Sable Matrix web client using the upstream image and built-in Caddy server. Select your homeserver using Account provider on the sign-in screen. Use an HTTPS reverse proxy with a browser-trusted certificate for full encrypted-client functionality; plain LAN HTTP is only suitable for an initial page check. Browser profiles store client sessions and cryptographic state. Upstream external push, embed, and GIF services remain configured. This template is community maintained and is not endorsed by the Sable maintainers.</Description>
+  <Support>https://github.com/imzenreally/unraid-community-apps/issues</Support>
+  <Project>https://git.sable.moe/SableClient/sable-next</Project>
+  <TemplateURL>https://raw.githubusercontent.com/imzenreally/unraid-community-apps/main/templates/sable.xml</TemplateURL>
+  <ReadMe>https://raw.githubusercontent.com/imzenreally/unraid-community-apps/main/README.md</ReadMe>
+  <Category>Network:Messenger</Category>
+  <ExtraSearchTerms>sable matrix chat messenger encrypted cinny</ExtraSearchTerms>
+  <Requires>A reachable Matrix homeserver and a modern browser. HTTPS with a browser-trusted certificate is required for full encrypted-client functionality. Outbound access to your homeserver and configured upstream services is required.</Requires>
+  <Changes>2026-12-11: Initial unofficial community template using the upstream 26.12.3 image and bundled configuration, without required mounts.</Changes>
+  <Date>2026-12-11</Date>
+  <License>AGPL-3.0-or-later</License>
+  <ExtraParams>--security-opt=no-new-privileges:true --cap-drop=ALL</ExtraParams>
+
+  <Config Name="Web UI" Target="8080" Default="8076" Mode="tcp" Description="Sable HTTP interface. Change the host port if 8076 is already in use. Use an HTTPS reverse proxy for normal encrypted-client use." Type="Port" Display="always" Required="true" Mask="false"/>
+</Container>

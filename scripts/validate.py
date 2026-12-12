@@ -26,7 +26,7 @@ if profile_path.exists():
     check(bool((profile.findtext("Profile") or "").strip()), "repository Profile is empty")
     check((profile.findtext("WebPage") or "").strip() == "https://github.com/imzenreally/unraid-community-apps", "repository WebPage is wrong")
 
-for asset in ("worldmonitor-dashboard.png", "openwebrxplus.png"):
+for asset in ("worldmonitor-dashboard.png", "openwebrxplus.png", "sable.png"):
     check((ROOT / "assets" / asset).exists(), f"required asset is missing: {asset}")
 
 templates = sorted((ROOT / "templates").glob("*.xml"))
@@ -114,6 +114,17 @@ for path in templates:
             check(password.attrib.get("Mask") == "true", f"{path.name} admin password must be masked")
             check(password.attrib.get("Required") == "true", f"{path.name} admin password must be required")
             check(not (password.attrib.get("Default") or ""), f"{path.name} admin password must not have a default")
+
+    elif path.name == "sable.xml":
+        check(name == "Sable", f"{path.name} has the wrong application name")
+        check(root.findtext("Network") == "bridge", f"{path.name} must use bridge networking")
+        check(root.findtext("WebUI") == "http://[IP]:[PORT:8080]/", f"{path.name} WebUI must use container port 8080")
+        check(set((root.findtext("ExtraParams") or "").split()) == {"--security-opt=no-new-privileges:true", "--cap-drop=ALL"}, f"{path.name} must use only the tested hardening options")
+        check(len(configs) == 1 and "8080" in config, f"{path.name} must expose only its HTTP port without required mounts")
+        if "8080" in config:
+            port = config["8080"]
+            check(all(port.attrib.get(key) == value for key, value in {"Default": "8076", "Mode": "tcp", "Type": "Port", "Required": "true"}.items()), f"{path.name} HTTP port must default to host 8076, container 8080/TCP")
+        check(bool(re.fullmatch(r"git\.sable\.moe/sableclient/sable-next:[0-9]+\.[0-9]+\.[0-9]+", root.findtext("Repository") or "")), f"{path.name} must use an explicit upstream stable release tag")
 
     else:
         errors.append(f"no app-specific validation is defined for {path.name}")
